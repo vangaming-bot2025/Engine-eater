@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Engine Eater - Terminal Hacking Game</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="terminal-container">
+        <!-- Header -->
+        <div class="terminal-header">
+            <div class="header-bar">
+                <div class="terminal-title">
+                    <i class="fas fa-terminal"></i>
+                    ENGINE_EATER.EXE
+                </div>
+                <div class="system-status">
+                    <span class="status-indicator active"></span>
+                    SYSTEM ONLINE
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Game Content -->
+        <div class="game-container">
+            <!-- Left Panel - Metrics & Controls -->
+            <div class="left-panel">
+                <div class="metrics-panel">
+                    <h3 class="panel-title">
+                        <i class="fas fa-chart-line"></i>
+                        SYSTEM METRICS
+                    </h3>
+                    <div class="metric-item">
+                        <div class="metric-label">Frame Rate Stability</div>
+                        <div class="metric-value" id="frameRateValue">1.00</div>
+                        <div class="metric-bar">
+                            <div class="metric-fill" id="frameRateFill"></div>
+                        </div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-label">Texture Resolution</div>
+                        <div class="metric-value" id="textureResValue">1.00</div>
+                        <div class="metric-bar">
+                            <div class="metric-fill" id="textureResFill"></div>
+                        </div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-label">Code Fragments</div>
+                        <div class="metric-value" id="codeFragValue">0</div>
+                        <div class="metric-icon">
+                            <i class="fas fa-code"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="controls-panel">
+                    <h3 class="panel-title">
+                        <i class="fas fa-cogs"></i>
+                        SYSTEM CONTROLS
+                    </h3>
+                    <button id="restartBtn" class="control-btn">
+                        <i class="fas fa-power-off"></i>
+                        SYSTEM RESTART
+                    </button>
+                </div>
+
+
+            </div>
+
+            <!-- Center Panel - Game Canvas -->
+            <div class="center-panel">
+                <div class="canvas-container">
+                    <canvas id="gameCanvas"></canvas>
+                    <div id="errorContainer" class="error-container"></div>
+                </div>
+                <div class="canvas-footer">
+                    <div class="visual-fidelity">
+                        Visual Fidelity: <span id="visualFidelityValue">0</span>%
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel - Tabbed Interface -->
+            <div class="right-panel">
+                <div class="tabbed-panel">
+                    <div class="tab-header">
+                        <button class="tab-button active" data-tab="upgrades">
+                            <i class="fas fa-microchip"></i>
+                            UPGRADES
+                        </button>
+                        <button class="tab-button" data-tab="achievements">
+                            <i class="fas fa-trophy"></i>
+                            ACHIEVEMENTS
+                        </button>
+                        <button class="tab-button" data-tab="story">
+                            <i class="fas fa-book"></i>
+                            STORY
+                        </button>
+                        <button class="tab-button" data-tab="minigames">
+                            <i class="fas fa-gamepad"></i>
+                            MINIGAMES
+                        </button>
+                        <button class="tab-button" data-tab="shop">
+                            <i class="fas fa-shopping-cart"></i>
+                            SHOP
+                        </button>
+                    </div>
+                    
+                    <div class="tab-content">
+                        <div id="upgrades-tab" class="tab-pane active">
+                            <div class="upgrades-panel">
+                                <div id="upgradesList" class="upgrades-list">
+                                    <!-- Upgrades will be populated by JavaScript -->
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div id="achievements-tab" class="tab-pane">
+                            <div class="achievements-panel">
+                                <div id="achievementsList" class="achievements-list">
+                                    <!-- Achievements will be populated by JavaScript -->
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div id="story-tab" class="tab-pane">
+                            <div class="story-panel">
+                                <div id="storyContent" class="story-content">
+                                    <!-- Story content will be populated by JavaScript -->
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div id="minigames-tab" class="tab-pane">
+                            <div class="minigames-panel">
+                                <div class="minigame-selector">
+                                    <h3>SELECT REPAIR JOB</h3>
+                                    <div id="minigamesList" class="minigames-list">
+                                        <!-- Minigames will be populated by JavaScript -->
+                                    </div>
+                                </div>
+                                <div id="minigameArea" class="minigame-area" style="display: none;">
+                                    <!-- Active minigame will be displayed here -->
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div id="shop-tab" class="tab-pane">
+                            <div class="shop-panel">
+                                <div class="shop-header">
+                                    <h3>WORKSPACE CUSTOMIZATION SHOP</h3>
+                                    <div class="currency-display">
+                                        <i class="fas fa-coins"></i>
+                                        Coins: <span id="coinValue">0</span>
+                                    </div>
+                                </div>
+                                <div id="shopContent" class="shop-content">
+                                    <div class="shop-locked">
+                                        <i class="fas fa-lock"></i>
+                                        <p>Purchase the "Background Theme Shop" upgrade to unlock customization options!</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="terminal-footer">
+            <div class="footer-text">
+                <span class="blink">></span> ENGINE_EATER v2.1.7 - Consume errors, enhance performance
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/game.js') }}"></script>
+</body>
+</html>

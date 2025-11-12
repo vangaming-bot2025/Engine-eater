@@ -1,0 +1,742 @@
+class EngineEaterGame {
+    constructor() {
+        this.width = 500;
+        this.height = 600;
+        
+        // Game metrics
+        this.metrics = {
+            frameRateStability: 1,
+            textureResolution: 1,
+            codeFragments: 0,
+        };
+        
+        // Metric growth rates
+        this.metricRates = {
+            frameRateStability: 0.03,
+            textureResolution: 0.01,
+        };
+        
+        // Maximum values for metrics
+        this.metricMax = {
+            frameRateStability: 100,
+            textureResolution: 100,
+        };
+        
+        // Upgrade definitions
+        this.upgrades = [
+            {
+                name: 'Enable Anti-Aliasing',
+                cost: 10,
+                purchased: false,
+                description: 'Smooth out those jagged edges',
+                cssClass: 'antialiasing',
+                apply: () => {
+                    this.antiAlias = true;
+                    this.updateVisualFidelity();
+                }
+            },
+            {
+                name: 'Unlock Higher Polygon Count',
+                cost: 30,
+                purchased: false,
+                description: 'More polygons, more detail',
+                cssClass: 'high-poly',
+                apply: () => {
+                    this.highPoly = true;
+                    this.updateVisualFidelity();
+                }
+            },
+            {
+                name: 'Activate NPC AI',
+                cost: 60,
+                purchased: false,
+                description: 'Bring your NPCs to life',
+                cssClass: 'npc-ai',
+                apply: () => {
+                    this.npcAI = true;
+                    this.updateVisualFidelity();
+                }
+            },
+            {
+                name: 'Introduce Physics Engine',
+                cost: 100,
+                purchased: false,
+                description: 'Real-world physics simulation',
+                cssClass: 'physics-engine',
+                apply: () => {
+                    this.physicsEngine = true;
+                    this.updateVisualFidelity();
+                }
+            },
+            {
+                name: 'Enable Dynamic Lighting',
+                cost: 150,
+                purchased: false,
+                description: 'Advanced lighting effects',
+                cssClass: 'dynamic-lighting',
+                apply: () => {
+                    this.dynamicLighting = true;
+                    this.updateVisualFidelity();
+                }
+            },
+            {
+                name: 'Unlock Advanced Shaders',
+                cost: 200,
+                purchased: false,
+                description: 'Next-gen visual effects',
+                cssClass: 'advanced-shaders',
+                apply: () => {
+                    this.advancedShaders = true;
+                    this.updateVisualFidelity();
+                }
+            },
+            {
+                name: 'Optimize Memory Management',
+                cost: 300,
+                purchased: false,
+                description: 'Reduce memory leaks and crashes',
+                cssClass: 'memory-optimized',
+                apply: () => {
+                    this.memoryOptimized = true;
+                    this.metricRates.frameRateStability += 0.01;
+                    this.updateVisualFidelity();
+                }
+            },
+            {
+                name: 'Multi-Threading Support',
+                cost: 450,
+                purchased: false,
+                description: 'Parallel processing power',
+                cssClass: 'multi-threaded',
+                apply: () => {
+                    this.multiThreaded = true;
+                    this.metricRates.textureResolution += 0.015;
+                    this.updateVisualFidelity();
+                }
+            },
+            {
+                name: 'Real-Time Ray Tracing',
+                cost: 650,
+                purchased: false,
+                description: 'Photorealistic lighting',
+                cssClass: 'ray-tracing',
+                apply: () => {
+                    this.rayTracing = true;
+                    this.updateVisualFidelity();
+                }
+            },
+            {
+                name: 'Neural Network AI',
+                cost: 900,
+                purchased: false,
+                description: 'Advanced machine learning',
+                cssClass: 'neural-ai',
+                apply: () => {
+                    this.neuralAI = true;
+                    this.errorInterval = Math.max(0.5, this.errorInterval - 0.5);
+                    this.updateVisualFidelity();
+                }
+            },
+            {
+                name: 'Quantum Computing Engine',
+                cost: 1200,
+                purchased: false,
+                description: 'Quantum processing capabilities',
+                cssClass: 'quantum-engine',
+                apply: () => {
+                    this.quantumEngine = true;
+                    this.metricRates.frameRateStability += 0.02;
+                    this.metricRates.textureResolution += 0.02;
+                    this.updateVisualFidelity();
+                }
+            },
+            {
+                name: 'Holographic Rendering',
+                cost: 1600,
+                purchased: false,
+                description: '3D holographic displays',
+                cssClass: 'holographic',
+                apply: () => {
+                    this.holographic = true;
+                    this.updateVisualFidelity();
+                }
+            },
+            {
+                name: 'Time Dilation Engine',
+                cost: 2100,
+                purchased: false,
+                description: 'Manipulate the flow of time',
+                cssClass: 'time-dilation',
+                apply: () => {
+                    this.timeDilation = true;
+                    this.metricRates.frameRateStability *= 1.5;
+                    this.metricRates.textureResolution *= 1.5;
+                    this.updateVisualFidelity();
+                }
+            },
+            {
+                name: 'Reality Distortion Field',
+                cost: 2800,
+                purchased: false,
+                description: 'Bend reality to your will',
+                cssClass: 'reality-distortion',
+                apply: () => {
+                    this.realityDistortion = true;
+                    this.errorInterval = Math.max(0.2, this.errorInterval - 0.3);
+                    this.updateVisualFidelity();
+                }
+            },
+            {
+                name: 'Auto Error Collector',
+                cost: 500,
+                purchased: false,
+                description: 'Automatically collect error messages',
+                cssClass: 'auto-collector',
+                apply: () => {
+                    this.autoCollector = true;
+                    this.updateVisualFidelity();
+                }
+            },
+            {
+                name: 'Lucky Code Scanner',
+                cost: 750,
+                purchased: false,
+                description: 'Doubles lucky error spawn chance',
+                cssClass: 'lucky-scanner',
+                apply: () => {
+                    this.luckyScanner = true;
+                    this.updateVisualFidelity();
+                }
+            },
+            {
+                name: 'Probability Engine',
+                cost: 1500,
+                purchased: false,
+                description: 'Triples lucky error spawn chance',
+                cssClass: 'probability-engine',
+                apply: () => {
+                    this.probabilityEngine = true;
+                    this.updateVisualFidelity();
+                }
+            },
+            {
+                name: 'Fortune Algorithm',
+                cost: 3000,
+                purchased: false,
+                description: 'Quadruples lucky error spawn chance',
+                cssClass: 'fortune-algorithm',
+                apply: () => {
+                    this.fortuneAlgorithm = true;
+                    this.updateVisualFidelity();
+                }
+            }
+        ];
+        
+        // Upgrade states
+        this.antiAlias = false;
+        this.highPoly = false;
+        this.npcAI = false;
+        this.physicsEngine = false;
+        this.dynamicLighting = false;
+        this.advancedShaders = false;
+        this.memoryOptimized = false;
+        this.multiThreaded = false;
+        this.rayTracing = false;
+        this.neuralAI = false;
+        this.quantumEngine = false;
+        this.holographic = false;
+        this.timeDilation = false;
+        this.realityDistortion = false;
+        this.autoCollector = false;
+        this.luckyScanner = false;
+        this.probabilityEngine = false;
+        this.fortuneAlgorithm = false;
+        
+        // Error message system
+        this.errorMessages = [];
+        this.errorTimer = 0;
+        this.errorInterval = 2;
+        this.errorId = 0;
+        
+        // Code fragment decay system
+        this.decayTimer = 0;
+        this.decayInterval = 5; // Check every 5 seconds
+        this.decayThreshold = 20; // If combined metrics below this, start decay
+        
+        // Canvas and context
+        this.canvas = document.getElementById('gameCanvas');
+        this.ctx = this.canvas.getContext('2d');
+        this.canvasContainer = document.querySelector('.canvas-container');
+        this.errorContainer = document.getElementById('errorContainer');
+        
+        // Initialize game
+        this.init();
+        this.createUpgradeButtons();
+        this.setupEventListeners();
+        this.gameLoop();
+    }
+    
+    init() {
+        // Set up canvas
+        this.canvas.width = this.width;
+        this.canvas.height = this.height;
+        
+        // Initialize visual fidelity
+        this.visualFidelity = 0;
+        this.updateVisualFidelity();
+    }
+    
+    setupEventListeners() {
+        // Restart button
+        document.getElementById('restartBtn').addEventListener('click', () => {
+            this.restart();
+        });
+    }
+    
+    createUpgradeButtons() {
+        const upgradesList = document.getElementById('upgradesList');
+        upgradesList.innerHTML = '';
+        
+        this.upgrades.forEach((upgrade, index) => {
+            const upgradeDiv = document.createElement('div');
+            upgradeDiv.className = 'upgrade-item';
+            upgradeDiv.innerHTML = `
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="upgrade-name">${upgrade.name}</div>
+                        <small class="text-muted">${upgrade.description}</small>
+                    </div>
+                    <div class="upgrade-cost">
+                        <i class="fas fa-code"></i> ${upgrade.cost}
+                    </div>
+                </div>
+            `;
+            
+            upgradeDiv.addEventListener('click', () => {
+                this.purchaseUpgrade(index);
+            });
+            
+            upgradesList.appendChild(upgradeDiv);
+        });
+    }
+    
+    spawnErrorMessage() {
+        const msgTypes = [
+            'NullReference',
+            'Stack Overflow', 
+            'Segmentation Fault',
+            'Texture Glitch',
+            'Memory Leak',
+            'Race Condition',
+            'Shader Panic',
+            'Buffer Underrun',
+            'Heap Corruption'
+        ];
+        
+        // Calculate lucky error chance based on upgrades
+        let luckyChance = 0.05; // Base 5% chance
+        if (this.luckyScanner) luckyChance *= 2;
+        if (this.probabilityEngine) luckyChance *= 3;
+        if (this.fortuneAlgorithm) luckyChance *= 4;
+        
+        const isLucky = Math.random() < luckyChance;
+        const msg = isLucky ? 'LUCKY CRITICAL ERROR!' : msgTypes[Math.floor(Math.random() * msgTypes.length)];
+        const x = Math.random() * (this.canvasContainer.offsetWidth - 180);
+        const y = Math.random() * (this.canvasContainer.offsetHeight - 100) + 50;
+        
+        const errorDiv = document.createElement('div');
+        errorDiv.className = isLucky ? 'error-message lucky-error' : 'error-message';
+        errorDiv.innerHTML = isLucky ? 
+            `<i class="fas fa-star"></i> ${msg} <i class="fas fa-star"></i>` : 
+            `<i class="fas fa-exclamation-triangle"></i> Error: ${msg}`;
+        errorDiv.style.left = x + 'px';
+        errorDiv.style.top = y + 'px';
+        
+        const errorId = this.errorId++;
+        const errorData = {
+            id: errorId,
+            element: errorDiv,
+            timer: 0,
+            maxTime: isLucky ? 5 + Math.random() * 3 : 3 + Math.random() * 2, // Lucky errors last longer
+            isLucky: isLucky
+        };
+        
+        errorDiv.addEventListener('click', () => {
+            this.collectError(errorId);
+        });
+        
+        this.errorContainer.appendChild(errorDiv);
+        this.errorMessages.push(errorData);
+        
+        // Auto-collect if auto-collector is enabled
+        if (this.autoCollector) {
+            setTimeout(() => {
+                this.collectError(errorId);
+            }, 1000 + Math.random() * 1000); // Collect after 1-2 seconds
+        }
+    }
+    
+    collectError(id) {
+        const index = this.errorMessages.findIndex(err => err.id === id);
+        if (index !== -1) {
+            const error = this.errorMessages[index];
+            error.element.classList.add('collected');
+            
+            // Calculate fragments gained
+            const fragmentsGained = error.isLucky ? 10 : 1;
+            this.metrics.codeFragments += fragmentsGained;
+            
+            // Show bonus message for lucky errors
+            if (error.isLucky) {
+                this.showLuckyBonus(fragmentsGained);
+            }
+            
+            // Remove after animation
+            setTimeout(() => {
+                if (error.element.parentNode) {
+                    error.element.parentNode.removeChild(error.element);
+                }
+            }, 300);
+            
+            this.errorMessages.splice(index, 1);
+            this.updateUI();
+        }
+    }
+    
+    purchaseUpgrade(index) {
+        const upgrade = this.upgrades[index];
+        if (!upgrade.purchased && this.metrics.codeFragments >= upgrade.cost) {
+            this.metrics.codeFragments -= upgrade.cost;
+            upgrade.purchased = true;
+            upgrade.apply();
+            this.updateUI();
+        }
+    }
+    
+    updateVisualFidelity() {
+        // Calculate visual fidelity based on purchased upgrades
+        this.visualFidelity = this.upgrades.filter(u => u.purchased).length;
+        
+        // Apply visual effects
+        this.canvasContainer.className = 'canvas-container';
+        
+        this.upgrades.forEach(upgrade => {
+            if (upgrade.purchased && upgrade.cssClass) {
+                this.canvasContainer.classList.add(upgrade.cssClass);
+            }
+        });
+        
+        // Update canvas background based on visual fidelity
+        this.drawBackground();
+    }
+    
+    drawBackground() {
+        const ctx = this.ctx;
+        
+        // Clear canvas
+        ctx.clearRect(0, 0, this.width, this.height);
+        
+        // Base gradient
+        const gradient = ctx.createRadialGradient(
+            this.width / 2, this.height / 2, 0,
+            this.width / 2, this.height / 2, Math.max(this.width, this.height) / 2
+        );
+        
+        // Adjust colors based on visual fidelity
+        const baseColor = `hsl(${220 + this.visualFidelity * 10}, 30%, ${10 + this.visualFidelity * 2}%)`;
+        const accentColor = `hsl(${240 + this.visualFidelity * 15}, 50%, ${20 + this.visualFidelity * 3}%)`;
+        
+        gradient.addColorStop(0, accentColor);
+        gradient.addColorStop(1, baseColor);
+        
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, this.width, this.height);
+        
+        // Add visual effects based on upgrades
+        if (this.physicsEngine) {
+            this.drawPhysicsParticles();
+        }
+        
+        if (this.dynamicLighting) {
+            this.drawLightingEffects();
+        }
+        
+        if (this.advancedShaders) {
+            this.drawShaderEffects();
+        }
+    }
+    
+    drawPhysicsParticles() {
+        const ctx = this.ctx;
+        const time = Date.now() * 0.001;
+        
+        ctx.fillStyle = 'rgba(100, 200, 255, 0.3)';
+        for (let i = 0; i < 10; i++) {
+            const x = (Math.sin(time + i) * 0.5 + 0.5) * this.width;
+            const y = (Math.cos(time * 0.7 + i) * 0.5 + 0.5) * this.height;
+            const size = 2 + Math.sin(time * 2 + i) * 2;
+            
+            ctx.beginPath();
+            ctx.arc(x, y, size, 0, Math.PI * 2);
+            ctx.fill();
+        }
+    }
+    
+    drawLightingEffects() {
+        const ctx = this.ctx;
+        const time = Date.now() * 0.001;
+        
+        // Pulsing light effect
+        const lightGradient = ctx.createRadialGradient(
+            this.width * 0.3, this.height * 0.3, 0,
+            this.width * 0.3, this.height * 0.3, 100
+        );
+        
+        const alpha = 0.1 + Math.sin(time) * 0.05;
+        lightGradient.addColorStop(0, `rgba(255, 200, 0, ${alpha})`);
+        lightGradient.addColorStop(1, 'rgba(255, 200, 0, 0)');
+        
+        ctx.fillStyle = lightGradient;
+        ctx.fillRect(0, 0, this.width, this.height);
+    }
+    
+    drawShaderEffects() {
+        const ctx = this.ctx;
+        const imageData = ctx.getImageData(0, 0, this.width, this.height);
+        const data = imageData.data;
+        
+        // Simple shader effect - increase contrast and saturation
+        for (let i = 0; i < data.length; i += 4) {
+            // Increase contrast
+            data[i] = Math.min(255, data[i] * 1.2);     // Red
+            data[i + 1] = Math.min(255, data[i + 1] * 1.2); // Green
+            data[i + 2] = Math.min(255, data[i + 2] * 1.2); // Blue
+        }
+        
+        ctx.putImageData(imageData, 0, 0);
+    }
+    
+    updateUI() {
+        // Update metrics display
+        document.getElementById('frameRateValue').textContent = this.metrics.frameRateStability.toFixed(2);
+        document.getElementById('textureValue').textContent = this.metrics.textureResolution.toFixed(2);
+        document.getElementById('codeFragments').textContent = this.metrics.codeFragments.toFixed(1);
+        
+        // Update lucky chance display
+        let luckyChance = 0.05;
+        if (this.luckyScanner) luckyChance *= 2;
+        if (this.probabilityEngine) luckyChance *= 3;
+        if (this.fortuneAlgorithm) luckyChance *= 4;
+        document.getElementById('luckyChance').textContent = (luckyChance * 100).toFixed(1) + '%';
+        
+        // Update progress bars
+        const frameRatePercent = (this.metrics.frameRateStability / this.metricMax.frameRateStability) * 100;
+        const texturePercent = (this.metrics.textureResolution / this.metricMax.textureResolution) * 100;
+        
+        document.getElementById('frameRateBar').style.width = frameRatePercent + '%';
+        document.getElementById('textureBar').style.width = texturePercent + '%';
+        
+        // Update upgrade buttons
+        const upgradeItems = document.querySelectorAll('.upgrade-item');
+        upgradeItems.forEach((item, index) => {
+            const upgrade = this.upgrades[index];
+            
+            item.classList.remove('affordable', 'purchased');
+            
+            if (upgrade.purchased) {
+                item.classList.add('purchased');
+            } else if (this.metrics.codeFragments >= upgrade.cost) {
+                item.classList.add('affordable');
+            }
+        });
+    }
+    
+    update(deltaTime) {
+        // Update metrics
+        this.metrics.frameRateStability = Math.min(
+            this.metrics.frameRateStability + this.metricRates.frameRateStability * deltaTime,
+            this.metricMax.frameRateStability
+        );
+        
+        this.metrics.textureResolution = Math.min(
+            this.metrics.textureResolution + this.metricRates.textureResolution * deltaTime,
+            this.metricMax.textureResolution
+        );
+        
+        // Handle code fragment decay
+        this.decayTimer += deltaTime;
+        if (this.decayTimer >= this.decayInterval) {
+            this.handleCodeFragmentDecay();
+            this.decayTimer = 0;
+        }
+        
+        // Handle error message spawning
+        this.errorTimer += deltaTime;
+        if (this.errorTimer >= this.errorInterval) {
+            this.spawnErrorMessage();
+            this.errorTimer = 0;
+        }
+        
+        // Update existing error messages
+        for (let i = this.errorMessages.length - 1; i >= 0; i--) {
+            const error = this.errorMessages[i];
+            error.timer += deltaTime;
+            
+            if (error.timer > error.maxTime) {
+                if (error.element.parentNode) {
+                    error.element.parentNode.removeChild(error.element);
+                }
+                this.errorMessages.splice(i, 1);
+            }
+        }
+        
+        // Update visual effects
+        this.drawBackground();
+        
+        // Update UI
+        this.updateUI();
+    }
+    
+    handleCodeFragmentDecay() {
+        const combinedMetrics = this.metrics.frameRateStability + this.metrics.textureResolution;
+        
+        if (combinedMetrics < this.decayThreshold && this.metrics.codeFragments > 0) {
+            // Calculate decay rate based on how low the metrics are (now in half fragments)
+            const decayRate = Math.max(0.5, Math.floor((this.decayThreshold - combinedMetrics) / 10) * 0.5);
+            
+            // Lose code fragments
+            this.metrics.codeFragments = Math.max(0, this.metrics.codeFragments - decayRate);
+            
+            // Show decay warning
+            this.showDecayWarning(decayRate);
+        }
+    }
+    
+    showDecayWarning(decayAmount) {
+        // Create a temporary warning message
+        const warningDiv = document.createElement('div');
+        warningDiv.className = 'decay-warning';
+        warningDiv.innerHTML = `<i class="fas fa-exclamation-triangle"></i> Engine Instability! Lost ${decayAmount} code fragments!`;
+        warningDiv.style.position = 'absolute';
+        warningDiv.style.top = '20px';
+        warningDiv.style.left = '50%';
+        warningDiv.style.transform = 'translateX(-50%)';
+        warningDiv.style.background = 'linear-gradient(135deg, #ff6b35, #f7931e)';
+        warningDiv.style.color = 'white';
+        warningDiv.style.padding = '10px 20px';
+        warningDiv.style.borderRadius = '8px';
+        warningDiv.style.fontWeight = 'bold';
+        warningDiv.style.zIndex = '1000';
+        warningDiv.style.animation = 'decayWarning 3s ease-out forwards';
+        
+        this.errorContainer.appendChild(warningDiv);
+        
+        // Remove warning after animation
+        setTimeout(() => {
+            if (warningDiv.parentNode) {
+                warningDiv.parentNode.removeChild(warningDiv);
+            }
+        }, 3000);
+    }
+
+    showLuckyBonus(fragmentsGained) {
+        // Create a temporary bonus message
+        const bonusDiv = document.createElement('div');
+        bonusDiv.className = 'lucky-bonus';
+        bonusDiv.innerHTML = `<i class="fas fa-star"></i> LUCKY BONUS! +${fragmentsGained} code fragments! <i class="fas fa-star"></i>`;
+        bonusDiv.style.position = 'absolute';
+        bonusDiv.style.top = '60px';
+        bonusDiv.style.left = '50%';
+        bonusDiv.style.transform = 'translateX(-50%)';
+        bonusDiv.style.background = 'linear-gradient(135deg, #ffd700, #ffb347)';
+        bonusDiv.style.color = 'black';
+        bonusDiv.style.padding = '10px 20px';
+        bonusDiv.style.borderRadius = '8px';
+        bonusDiv.style.fontWeight = 'bold';
+        bonusDiv.style.zIndex = '1000';
+        bonusDiv.style.animation = 'luckyBonus 3s ease-out forwards';
+        bonusDiv.style.boxShadow = '0 0 20px rgba(255, 215, 0, 0.6)';
+        
+        this.errorContainer.appendChild(bonusDiv);
+        
+        // Remove bonus message after animation
+        setTimeout(() => {
+            if (bonusDiv.parentNode) {
+                bonusDiv.parentNode.removeChild(bonusDiv);
+            }
+        }, 3000);
+    }
+
+    gameLoop() {
+        const now = Date.now();
+        const deltaTime = now - (this.lastTime || now);
+        this.lastTime = now;
+        
+        this.update(deltaTime / 1000); // Convert to seconds
+        
+        requestAnimationFrame(() => this.gameLoop());
+    }
+    
+    restart() {
+        // Reset all game state
+        this.metrics = {
+            frameRateStability: 1,
+            textureResolution: 1,
+            codeFragments: 0,
+        };
+        
+        // Reset upgrades
+        this.upgrades.forEach(upgrade => {
+            upgrade.purchased = false;
+        });
+        
+        // Reset visual states
+        this.antiAlias = false;
+        this.highPoly = false;
+        this.npcAI = false;
+        this.physicsEngine = false;
+        this.dynamicLighting = false;
+        this.advancedShaders = false;
+        this.memoryOptimized = false;
+        this.multiThreaded = false;
+        this.rayTracing = false;
+        this.neuralAI = false;
+        this.quantumEngine = false;
+        this.holographic = false;
+        this.timeDilation = false;
+        this.realityDistortion = false;
+        this.autoCollector = false;
+        this.luckyScanner = false;
+        this.probabilityEngine = false;
+        this.fortuneAlgorithm = false;
+        
+        // Clear error messages
+        this.errorMessages.forEach(error => {
+            if (error.element.parentNode) {
+                error.element.parentNode.removeChild(error.element);
+            }
+        });
+        this.errorMessages = [];
+        this.errorTimer = 0;
+        this.errorId = 0;
+        
+        // Reset decay system
+        this.decayTimer = 0;
+        this.errorInterval = 2; // Reset to default interval
+        
+        // Reset metric rates to defaults
+        this.metricRates = {
+            frameRateStability: 0.03,
+            textureResolution: 0.01,
+        };
+        
+        // Reset visual fidelity
+        this.visualFidelity = 0;
+        this.updateVisualFidelity();
+        this.updateUI();
+    }
+}
+
+// Initialize game when page loads
+document.addEventListener('DOMContentLoaded', () => {
+    const game = new EngineEaterGame();
